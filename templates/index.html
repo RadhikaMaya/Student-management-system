@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+</head>
+<body>
+
+    <h1>Student Management System</h1>
+
+    <h2>Add Student</h2>
+
+    <input type="text" id="name" placeholder="Student Name">
+    <input type="text" id="course" placeholder="Course">
+
+    <button onclick="addStudent()">Add Student</button>
+
+    <h2>Student List</h2>
+
+    <ul id="students"></ul>
+
+    <script>
+        async function loadStudents() {
+            const response = await fetch('/students');
+            const students = await response.json();
+
+            const list = document.getElementById('students');
+            list.innerHTML = '';
+
+            students.forEach(student => {
+                const item = document.createElement('li');
+                item.textContent = student[1] + ' - ' + student[2];
+                list.appendChild(item);
+            });
+        }
+
+        async function addStudent() {
+            const name = document.getElementById('name').value;
+            const course = document.getElementById('course').value;
+
+            if (!name.trim() || !course.trim()) {
+                alert('Enter student name and course');
+                return;
+            }
+
+            const response = await fetch('/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({name, course})
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                alert(result.error);
+                return;
+            }
+
+            alert(result.message);
+
+            document.getElementById('name').value = '';
+            document.getElementById('course').value = '';
+
+            loadStudents();
+        }
+
+        loadStudents();
+    </script>
+
+</body>
+</html>
