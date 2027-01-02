@@ -1,0 +1,9 @@
+services:
+  student-app:
+    build: .
+    container_name: student-container
+    ports:
+      - "5000:5000"
+    volumes:
+      - /home/ec2-user/student-data/students.db:/app/students.db
+    restart: unless-stopped
